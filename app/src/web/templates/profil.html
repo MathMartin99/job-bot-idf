@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set active_page = "profil" %}
+
+{% block content %}
+<p class="eyebrow">{{ zone_label }}</p>
+<h1>Mon profil</h1>
+<p class="intro">Choisissez les métiers, les compétences et l’expérience à prendre en compte dans le classement de vos offres.</p>
+{% if saved %}<div class="alert {{ 'alert-warning' if matching_failed else 'alert-success' }}" role="status">
+Profil enregistré et vérifié. {% if matching_failed %}Le recalcul des offres a échoué.{% else %}Vos offres ont été recalculées.{% endif %}
+{% for w in warnings %}<p>{{ w }}</p>{% endfor %}</div>{% endif %}
+{% if errors %}
+<div class="alert alert-danger">
+  Le profil n'a pas été enregistré :
+  <ul style="margin:4px 0 0 18px">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('profil') }}" class="settings-section" style="padding:14px 18px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 style="font-size:1rem">1. Métiers recherchés</h2>
+  <div class="field-group">
+    <label for="metier_principal">Métier principal <span style="color:#b91c1c">*</span></label>
+    <input type="text" id="metier_principal" name="metier_principal" required value="{{ f.metier_principal }}"
+           placeholder="ex. Data Analyst">
+  </div>
+  <div class="field-group">
+    <label for="metiers_alternatifs">Intitulés équivalents <span class="hint">(un par ligne, français et anglais)</span></label>
+    <textarea id="metiers_alternatifs" name="metiers_alternatifs" rows="6" class="field-textarea">{{ f.metiers_alternatifs }}</textarea>
+    <span class="hint">Une offre ne peut être « bonne piste » que si l'un de ces intitulés y apparaît.
+      Par exemple, « Analyste BI » et « Business Intelligence Analyst ».</span>
+  </div>
+
+  <h2 style="font-size:1rem;margin-top:14px">2. Expérience demandée par les annonces</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <div class="field-group" style="flex:none">
+      <label for="max_experience_years">Acceptée jusqu'à (années)</label>
+      <input type="number" min="0" max="15" id="max_experience_years" name="max_experience_years"
+             value="{{ f.max_experience_years }}" style="max-width:90px">
+    </div>
+    <div class="field-group" style="flex:none">
+      <label for="experience_tolerance_years">Au-delà, garder « à vérifier » encore (années)</label>
+      <input type="number" min="0" max="10" id="experience_tolerance_years" name="experience_tolerance_years"
+             value="{{ f.experience_tolerance_years }}" style="max-width:90px">
+    </div>
+  </div>
+  <p class="settings-note">Exemple avec 3 et 1 (environ 18 mois d'expérience) : « 2 ans » ou « 3 ans » acceptés ;
+    « 4 ans minimum » gardée mais à vérifier ; « 5 ans et plus » écartée. Une annonce sans chiffre n'est jamais
+    écartée pour l'expérience.</p>
+
+  <h2 style="font-size:1rem;margin-top:14px">3. Compétences</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <div class="field-group" style="flex:1;min-width:240px">
+      <label for="competences_principales">Compétences principales <span style="color:#b91c1c">*</span>
+        <span class="hint">(un par ligne)</span></label>
+      <textarea id="competences_principales" name="competences_principales" rows="8" class="field-textarea">{{ f.competences_principales }}</textarea>
+      <span class="hint">Ce que vous maîtrisez vraiment et que presque toute offre de votre métier cite.
+        Une offre qui n'en cite aucune est écartée ; il en faut au moins deux pour une « bonne piste ».</span>
+    </div>
+    <div class="field-group" style="flex:1;min-width:240px">
+      <label for="competences_complementaires">Compétences complémentaires <span class="hint">(un par ligne)</span></label>
+      <textarea id="competences_complementaires" name="competences_complementaires" rows="8" class="field-textarea">{{ f.competences_complementaires }}</textarea>
+      <span class="hint">Outils que vous connaissez : quelques points en plus, jamais bloquants.</span>
+    </div>
+  </div>
+
+  <h2 style="font-size:1rem;margin-top:14px">4. Exclusions</h2>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <div class="field-group" style="flex:1;min-width:240px">
+      <label for="metiers_exclus">Mots du titre qui écartent une offre <span class="hint">(un par ligne)</span></label>
+      <textarea id="metiers_exclus" name="metiers_exclus" rows="8" class="field-textarea">{{ f.metiers_exclus }}</textarea>
+      <span class="hint">Contrats et métiers non voulus : stage, alternance, freelance, data engineer…
+        Attention aux mots trop courts (« intern » écarterait aussi « international »).</span>
+    </div>
+    <div class="field-group" style="flex:1;min-width:240px">
+      <label for="technos_exclues">Technologies non souhaitées <span class="hint">(un par ligne, peut rester vide)</span></label>
+      <textarea id="technos_exclues" name="technos_exclues" rows="8" class="field-textarea">{{ f.technos_exclues }}</textarea>
+      <span class="hint">Dans le titre : offre écartée. Dans la description : moins de points et « à vérifier ».
+        Ignorée dans une phrase négative (« aucune connaissance SAP requise »).</span>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">Enregistrer et vérifier</button>
+  <p class="hint">Job Bot conserve une copie locale du profil précédent à chaque enregistrement.</p>
+</form>
+{% endblock %}

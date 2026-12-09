@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ {'index':'Tableau de bord','offres':'Mes offres','profil':'Mon profil','history':'Historique','reports':'Rapports','settings':'Paramètres','maintenance':'Maintenance','aide':'Aide'}.get(active_page,'Mon espace') }} · Job Bot</title>
+<style>
+*{box-sizing:border-box} body{margin:0} main{margin:auto} .manual-nav,.filter-tabs,.search-bar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.manual-nav a{text-decoration:none} h1,h2,p{margin:0 0 .65rem} .alert{padding:.75rem 1rem;margin:1rem 0}.alert-success{background:#def4e3}.alert-info{background:#e5f1fb}.alert-warning{background:#fff1cf}.alert-danger{background:#fce5e2}
+table{width:100%;border-collapse:collapse} th,td{padding:.55rem;text-align:left;border-bottom:1px solid #d5dfe5}
+.filter-tab{padding:.4rem .65rem;border:1px solid #aebec9;background:white}.filter-tab.active{background:#244e7a;color:white}
+.report-body h2{margin-top:1.5rem}.search-bar,.filter-tabs{margin-bottom:1rem}.hint{display:block}
+</style><link rel="stylesheet" href="{{ url_for('static',filename='interface.css') }}"></head>
+<body class="edition-idf"><a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="shell-head"><nav class="manual-nav" aria-label="Navigation principale"><a class="wordmark" href="/"><span aria-hidden="true">J</span> Job Bot</a>
+{% for key,label in [('index','Tableau de bord'),('offres','Mes offres'),('profil','Mon profil'),('history','Historique'),('reports','Rapports'),('settings','Paramètres'),('aide','Aide')] %}
+<a href="{{ url_for(key) }}" {% if active_page == key %}class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav></header><main id="contenu">
+{% if matching_pending %}<div class="alert alert-warning" role="alert">Les données sont enregistrées. Les scores doivent être recalculés.
+<form method="post" action="{{ url_for('retry_matching') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Recalculer les offres</button></form></div>{% endif %}
+{% block content %}{% endblock %}</main></body></html>

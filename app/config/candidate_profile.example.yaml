@@ -1,0 +1,199 @@
+target_titles:
+- Data Analyst
+- Analyste de données
+- Analyste data
+- BI Analyst
+- Business Intelligence Analyst
+- Analyste BI
+- Reporting Analyst
+- Analyste reporting
+- Analyste décisionnel
+- Data Reporting Analyst
+locations:
+- Paris
+- Île-de-France
+- Ile-de-France
+- La Défense
+- Hauts-de-Seine
+- Seine-Saint-Denis
+- Val-de-Marne
+- Yvelines
+- Essonne
+- Val-d'Oise
+- Seine-et-Marne
+- '- 75'
+- (75)
+- '- 77'
+- (77)
+- '- 78'
+- (78)
+- '- 91'
+- (91)
+- '- 92'
+- (92)
+- '- 93'
+- (93)
+- '- 94'
+- (94)
+- '- 95'
+- (95)
+work_modes:
+- hybride
+- hybrid
+- télétravail partiel
+experience_level:
+- junior
+- première expérience
+- 1 à 3 ans
+- 1 à 2 ans
+- 2 à 3 ans
+- 1-3 ans
+- entry level
+- early career
+must_have_keywords:
+- sql
+- excel
+- python
+- analyse de données
+- analyse des données
+- data analysis
+- data visualisation
+- data visualization
+- dataviz
+nice_to_have_keywords:
+- power bi
+- tableau
+- pandas
+- power query
+- reporting
+- kpi
+- kpis
+- etl
+- dashboard
+- dashboards
+- tableaux de bord
+- dax
+- modélisation
+- postgresql
+- bigquery
+- looker
+- statistiques
+matching:
+  max_experience_years: 3
+  experience_tolerance_years: 1
+  title_exclude_keywords:
+  - stage
+  - stagiaire
+  - internship
+  - alternance
+  - alternant
+  - apprenti
+  - contrat de professionnalisation
+  - freelance
+  - doctorant
+  - phd
+  senior_title_keywords:
+  - senior
+  - sr
+  - lead
+  - tech lead
+  - principal
+  - staff
+  - manager
+  - head of
+  - directeur
+  - directrice
+  - director
+  - chief
+  - confirmé
+  - confirmée
+  - expérimenté
+  - expérimentée
+  - experienced
+  - expert
+  - experte
+  - responsable
+  skill_match: word
+  unwanted_skills: []
+  unwanted_skill_penalty: 15
+search_locations:
+- id: ile_de_france
+  label: Paris / Île-de-France
+  core_locations:
+  - Paris
+  - '75'
+  zone_labels:
+    core: Paris (75)
+    area: Île-de-France hors Paris
+  strict_area: true
+  accepted_locations:
+  - Paris
+  - Île-de-France
+  - Ile-de-France
+  - Région parisienne
+  - Grand Paris
+  - Hauts-de-Seine
+  - Seine-Saint-Denis
+  - Val-de-Marne
+  - Yvelines
+  - Essonne
+  - Val-d'Oise
+  - Seine-et-Marne
+  - '75'
+  - '77'
+  - '78'
+  - '91'
+  - '92'
+  - '93'
+  - '94'
+  - '95'
+  - La Défense
+  - Courbevoie
+  - Puteaux
+  - Nanterre
+  - Boulogne-Billancourt
+  - Issy-les-Moulineaux
+  - Levallois-Perret
+  - Neuilly-sur-Seine
+  - Rueil-Malmaison
+  - Clichy
+  - Colombes
+  - Asnières-sur-Seine
+  - Gennevilliers
+  - Suresnes
+  - Montrouge
+  - Malakoff
+  - Châtillon
+  - Clamart
+  - Meudon
+  - Saint-Ouen-sur-Seine
+  - Montreuil
+  - Pantin
+  - Aubervilliers
+  - Bobigny
+  - Noisy-le-Grand
+  - Ivry-sur-Seine
+  - Vincennes
+  - Charenton-le-Pont
+  - Créteil
+  - Rungis
+  - Fontenay-sous-Bois
+  - Arcueil
+  - Le Kremlin-Bicêtre
+  - Villejuif
+  - Versailles
+  - Saint-Quentin-en-Yvelines
+  - Guyancourt
+  - Vélizy-Villacoublay
+  - Saint-Germain-en-Laye
+  - Massy
+  - Palaiseau
+  - Saclay
+  - Évry-Courcouronnes
+  - Les Ulis
+  - Cergy
+  - Argenteuil
+  - Marne-la-Vallée
+  - Noisiel
+  - Melun
+  - Roissy-en-France

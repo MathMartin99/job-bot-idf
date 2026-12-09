@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% set active_page="index" %}
+{% block content %}
+<p class="eyebrow">Paris / Île-de-France</p>
+<div class="page-head"><div><h1>Tableau de bord</h1><p class="intro">{{ profile.target_titles|first }} · Suivi de votre recherche</p></div><a class="btn btn-primary" href="/offres?ajouter=1#addOffer">Ajouter une offre</a></div>
+{% if dashboard_warning %}<div class="alert alert-warning">{{ dashboard_warning }}</div>{% endif %}
+<div class="metrics">{% for label, count, filter in [('Bonnes pistes',jobs|selectattr('decision','equalto','selected')|list|length,'selected'),('À vérifier',jobs|selectattr('decision','equalto','review')|list|length,'review'),('Offres enregistrées',offers|length,'toutes')] %}<a href="/offres?filtre={{ filter }}"><span>{{ label }}</span><strong>{{ count }}</strong></a>{% endfor %}</div>
+{% include "_reminders.html" %}
+<section class="panel"><div class="page-head"><h2>Offres à traiter</h2><a href="/offres">Voir mes offres →</a></div>
+{% for j in jobs[:5] %}<div class="list-row"><div><a href="/offres#offre-{{ j.id }}">{{ j.display_title or j.title }}</a><p>{{ j.company }} · {{ j.location or 'Localisation à vérifier' }}</p></div><span class="pill {{ j.decision }}">{{ decision_names.get(j.decision) }} · {{ j.score }} pts</span></div>
+{% else %}<p>Aucune offre à traiter pour le moment.</p>{% endfor %}
+{% if outside_count %}<p>{{ outside_count }} offre{{ 's' if outside_count > 1 }} hors Île-de-France · <a href="{{ url_for('offres', filtre='toutes') }}">Consulter toutes les offres</a></p>{% endif %}</section>
+<div class="panel profile-line"><div><h2>Mes critères</h2><p>{{ profile.must_have_keywords[:6]|join(' · ') }}</p></div><a href="/profil">Modifier mon profil →</a></div>
+{% endblock %}

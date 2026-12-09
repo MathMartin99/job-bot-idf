@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% set active_page="maintenance" %}{% block content %}
+<h1>Maintenance</h1><section class="panel"><h2>Sauvegarder mon espace</h2>
+<p>{{ count }} offre{{ 's' if count > 1 }} enregistrée{{ 's' if count > 1 }}, archives comprises. Le fichier ZIP contient votre profil, vos offres, vos notes, vos relances et vos rapports. Conservez-le dans un emplacement privé.</p>
+<form method="post" action="{{ url_for('download_backup') }}"><input name="csrf_token" type="hidden" value="{{ csrf_token() }}"><button class="btn btn-primary">Télécharger la sauvegarde</button></form></section>
+<section class="panel"><h2>Restaurer une sauvegarde</h2><p>Fermez Job Bot avec Ctrl+C. Dans une installation neuve, décompressez votre sauvegarde à la racine du dossier, puis redémarrez. La procédure complète figure dans le README.</p></section>{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set active_page = "offres" %}
+{% macro fields(value) %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="revision" value="{{ revision(value) }}">
+{% endmacro %}
+{% block content %}
+<a href="{{ url_for('offres', filtre='archives' if job.archived else 'toutes') }}">← Mes offres</a>
+<p class="company">{{ job.company }}</p>
+<h1>{{ job.title }}</h1>
+<p>{{ job.location }}{% if outside_idf %} · <strong>Hors Île-de-France</strong>{% endif %}{% if job.status in status_names %} · {{ status_names[job.status] }}{% endif %}{% if job.archived %} · Archivée{% endif %}</p>
+{% if job.description %}<details class="panel"><summary>Lire la description</summary><p class="description">{{ job.description }}</p></details>{% endif %}
+{% if job.url|safe_url %}<a href="{{ job.url|safe_url }}" target="_blank" rel="noopener noreferrer">Ouvrir l’annonce ↗</a>{% endif %}
+{% if not job.archived %}
+<details class="panel"><summary>Changer le statut de candidature</summary>
+  <form method="post" action="{{ url_for('mark') }}" class="inline-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="decision">Statut</label><select required name="decision_{{ job.id }}" id="decision">
+      <option value="">Choisir un statut</option>
+      {% for value, name in status_names.items() %}<option value="{{ value }}" {% if job.status == value %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select><button class="btn">Enregistrer le statut</button>
+  </form>
+</details>
+{% endif %}
+{% set messages = {'note':'Note enregistrée.', 'erase':'Note effacée.', 'plan':'Date de relance enregistrée.', 'done':'Relance marquée comme effectuée.', 'cancel':'Relance annulée.'} %}
+{% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>
+{% elif request.args.saved in messages %}<p class="alert alert-success" role="status">{{ messages[request.args.saved] }}</p>{% endif %}
+<section class="panel">
+  <h2>Mes notes</h2>
+  <form method="post">{{ fields(entry.get('note')) }}
+    <label for="note">Note personnelle</label>
+    <textarea id="note" class="field-textarea" rows="6" name="note" maxlength="{{ note_limit }}" aria-describedby="note-hint">{{ request.form.note if error and request.form.action == 'note' and response_status != 409 else entry.get('note', '') }}</textarea>
+    <p id="note-hint">5 000 caractères maximum. Visible uniquement dans votre espace local.</p>
+    <button class="btn btn-primary" name="action" value="note">Enregistrer la note</button>
+    {% if entry.note %}<button class="btn" name="action" value="erase" onclick="return confirm('Effacer votre note personnelle ?')">Effacer la note</button>{% endif %}
+  </form>
+  {% if response_status == 409 and request.form.action == 'note' %}<details><summary>Retrouver mon texte non enregistré</summary><p class="description">{{ request.form.note }}</p></details>{% endif %}
+</section>
+<section class="panel">
+  <h2>Ma relance</h2>
+  {% if reminder %}<p><strong>{{ caption }}</strong></p>
+  {% elif can_plan %}<p>Aucune date de relance prévue.</p>{% endif %}
+  {% if can_plan %}
+    {% if marked_on %}<p>Statut « {{ status_names[job.status] }} » enregistré le {{ marked_on[8:] }}/{{ marked_on[5:7] }}/{{ marked_on[:4] }}.</p>{% endif %}
+    <form method="post" class="inline-actions">{{ fields(reminder) }}
+      <label for="due">Date de relance</label><input id="due" name="date" type="date" required data-marked-on="{{ marked_on }}" aria-describedby="date-warning" value="{{ reminder.date if reminder and reminder.state == 'planned' else '' }}">
+      <button class="btn btn-primary" name="action" value="plan">Enregistrer la date</button>
+    </form>
+    <p id="date-warning" class="alert alert-warning" role="status" {% if not (marked_on and reminder and reminder.state == 'planned' and reminder.date < marked_on) %}hidden{% endif %}>Cette échéance précède l’enregistrement de la candidature. Vous pouvez la conserver pour un suivi saisi après coup.</p>
+    <script>
+      const dueInput = document.getElementById('due');
+      dueInput.addEventListener('input', () => {
+        document.getElementById('date-warning').hidden = !(dueInput.value && dueInput.dataset.markedOn && dueInput.value < dueInput.dataset.markedOn);
+      });
+    </script>
+    {% if reminder and reminder.state == 'planned' %}<form method="post" class="inline-actions">{{ fields(reminder) }}
+      <button class="btn" name="action" value="done">Relance effectuée</button>
+      <button class="btn" name="action" value="cancel">Annuler la relance</button>
+    </form>{% endif %}
+  {% elif job.archived %}<p>Restaurez l’offre pour gérer une relance.</p>
+  {% else %}<p>Vous pourrez programmer une relance après avoir marqué cette offre « Postulé ».</p>{% endif %}
+</section>
+{% endblock %}

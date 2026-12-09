@@ -1,0 +1,10 @@
+app/data/
+app/config/*
+!app/config/candidate_profile.example.yaml
+.venv*/
+__pycache__/
+*.py[cod]
+*.zip
+*.log
+.env*
+captures/

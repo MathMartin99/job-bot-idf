@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+PyYAML>=6,<7
+Markdown>=3.5,<4
+nh3>=0.3.8,<0.4
+Babel>=2.12,<3
+filelock>=3.13,<4
+MarkupSafe>=3,<4
+tzdata>=2024.1; sys_platform == "win32"

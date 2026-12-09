@@ -1,0 +1,9 @@
+<section class="panel" aria-labelledby="mes-relances">
+  <h2 id="mes-relances">Mes relances</h2>
+  {% for row in reminders %}
+    <div class="list-row">
+      <div><a href="{{ url_for('offer_detail', job_id=row.id) }}">{{ row.title }}</a><p>{{ row.company }}</p></div>
+      <div><strong>{{ row.label }}</strong> · <time datetime="{{ row.due }}">{{ row.due[8:] }}/{{ row.due[5:7] }}/{{ row.due[:4] }}</time></div>
+    </div>
+  {% else %}<p>Aucune relance prévue.</p>{% endfor %}
+</section>

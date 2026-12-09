@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_offer_fields.html" import offer_fields %}
+{% set active_page = "offres" %}
+
+{% block content %}
+<h1 style="font-size:1.2rem;margin-bottom:6px">✏️ Modifier une offre ajoutée</h1>
+<p class="settings-note" style="margin-bottom:12px">
+  L'offre garde son identifiant et vos actions (Postulé, Pas pertinent…) dans l'Historique.
+  Après l'enregistrement, Job Bot la ré-analyse avec votre profil.
+  <a href="{{ url_for('offres') }}">← Retour aux offres</a>
+</p>
+{% if errors %}
+<div class="alert alert-danger">
+  La modification n'a pas été enregistrée :
+  <ul style="margin:4px 0 0 18px">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="settings-section" style="padding:14px 18px">
+  <form method="post" action="{{ url_for('offres_modifier', job_id=job_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ offer_fields(form, min_description_chars) }}
+    <button type="submit" class="btn btn-primary">💾 Enregistrer et ré-analyser</button>
+    <a href="{{ url_for('offres') }}" class="btn" style="margin-left:8px">Annuler</a>
+  </form>
+</div>
+{% endblock %}

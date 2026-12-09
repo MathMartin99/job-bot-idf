@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% set active_page = "history" %}
+
+{% block content %}
+
+<h1>Historique de mes actions</h1>
+{% set n = rows|length %}
+{% if n %}<p class="section-meta" id="histMeta">{{ n }} action{{ 's' if n > 1 }} enregistrée{{ 's' if n > 1 }}.</p>{% endif %}
+<p class="intro">Retrouvez le dernier statut enregistré pour chaque offre et la date de votre action.</p>
+{% if legacy_auto and legacy_auto.count %}
+<div class="alert alert-info">
+  <code>tracking.csv</code> conserve {{ legacy_auto.count }} ancienne{{ 's' if legacy_auto.count > 1 }} décision{{ 's' if legacy_auto.count > 1 }} automatique{{ 's' if legacy_auto.count > 1 }}.
+  L’historique affiche uniquement vos actions.
+</div>
+{% endif %}
+
+{% if not rows %}
+<div class="empty-state">
+  <div class="icon">📭</div>
+  <h2>Aucune action enregistrée</h2>
+  <p>Vous n'avez encore marqué aucune offre. Traitez des offres depuis
+     <a href="{{ url_for('offres') }}">Offres</a> pour remplir cet historique.</p>
+</div>
+
+{% else %}
+
+{# ── Filtres ── #}
+<div class="filter-tabs" style="margin-bottom:12px">
+  <button class="filter-tab active" data-status="all" onclick="filterHist('all', this)">Tous</button>
+  <button class="filter-tab" data-status="applied"             onclick="filterHist('applied', this)">✅ Postulé</button>
+  <button class="filter-tab" data-status="already_applied"     onclick="filterHist('already_applied', this)">🔁 Déjà postulé</button>
+  <button class="filter-tab" data-status="ignored"             onclick="filterHist('ignored', this)">🙈 Ignoré</button>
+  <button class="filter-tab" data-status="manually_rejected"   onclick="filterHist('manually_rejected', this)">❌ Pas pertinent</button>
+  <button class="filter-tab" data-status="rejected_by_company" onclick="filterHist('rejected_by_company', this)">🚫 {{ status_names['rejected_by_company'] }}</button>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="histSearch" aria-label="Rechercher dans l’historique" class="search-input" placeholder="Rechercher par titre, entreprise, source…"
+         oninput="filterHist(null, null)" autocomplete="off">
+  <span style="font-size:.82rem;color:#6b7280;align-self:center" id="histCount">{{ n }} résultat{{ 's' if n > 1 }}</span>
+</div>
+
+<div class="table-wrap">
+  <table id="histTable">
+    <thead>
+      <tr>
+        <th>Titre</th>
+        <th>Entreprise</th>
+        <th>Source</th>
+        <th>Statut</th>
+        <th>Score</th>
+        <th>Localisation</th>
+        <th>Date de mon action</th>
+        <th>Relance et fiche</th>
+        <th>URL</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      {% set status   = row.get('status', '') %}
+      {% set platform = row.get('platform', '') %}
+      <tr data-status="{{ status }}" data-text="{{ (row.get('title','') ~ ' ' ~ row.get('company','') ~ ' ' ~ platform)|lower }}">
+        <td data-label="Titre" title="{{ row.get('title', '') }}">{{ row.get('display_title', row.get('title', '—')) }}</td>
+        <td data-label="Entreprise">{{ row.get('company', '—') }}</td>
+        <td data-label="Source">{{ platform_labels.get(platform, platform|upper or '?') }}</td>
+        <td data-label="Statut"><span class="chip chip-{{ status }}">{{ status_names.get(status, status or '—') }}</span></td>
+        <td data-label="Score">{% if row.score is defined and row.score|string|length %}{{ row.score }} pts{% else %}—{% endif %}</td>
+        <td data-label="Localisation">{{ row.get('location', '—') }}</td>
+        <td data-label="Date de mon action" style="white-space:nowrap">{{ row.get('applied_at', '—') }}</td>
+        <td data-label="Relance et fiche">{% if row.has_detail %}
+          <div>{% if row.followup_label %}{{ row.followup_label }}<br>{% endif %}
+          <a href="{{ url_for('offer_detail', job_id=row.job_id) }}">Notes et relance</a></div>{% else %}Fiche indisponible{% endif %}</td>
+        <td data-label="Lien">
+          {% if row.get('url') | safe_url %}<a href="{{ row.get('url') | safe_url }}" target="_blank" rel="noopener">Ouvrir ↗</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+let _histStatus = 'all';
+
+function filterHist(status, btn) {
+  if (status !== null) {
+    _histStatus = status;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  const query = (document.getElementById('histSearch')?.value || '').toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('#histTable tbody tr').forEach(row => {
+    const matchStatus = _histStatus === 'all' || row.dataset.status === _histStatus;
+    const matchQuery  = !query || (row.dataset.text || '').includes(query);
+    const show = matchStatus && matchQuery;
+    row.style.display = show ? '' : 'none';
+    if (show) shown++;
+  });
+  const el = document.getElementById('histCount');
+  if (el) el.textContent = shown ? shown + (shown > 1 ? ' résultats' : ' résultat') : 'Aucun résultat';
+}
+</script>
+
+{% endif %}
+
+{% endblock %}

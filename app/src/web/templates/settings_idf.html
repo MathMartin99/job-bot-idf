@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% set active_page="settings" %}{% block content %}<h1>Paramètres</h1>
+<section class="panel"><h2>Profil professionnel</h2><p>{{ profile.target_titles|first }} · Paris / Île-de-France</p><a href="/profil">Modifier mes critères</a></section>
+<section class="panel"><h2>Classement des offres</h2><form method="post" action="{{ url_for('retry_matching') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Recalculer les offres</button></form></section>
+<section class="panel"><h2>Sauvegarde et restauration</h2><a href="/maintenance">Ouvrir la maintenance</a></section>{% endblock %}
